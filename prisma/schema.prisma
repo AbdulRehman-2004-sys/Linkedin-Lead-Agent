@@ -1,0 +1,51 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Campaign {
+  id        String   @id @default(uuid())
+  icpJson   String   @map("icp_json") // Stores search params: role, industry, keywords, location, etc.
+  leads     Lead[]
+  jobs      Job[]
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("campaigns")
+}
+
+model Lead {
+  id          String   @id @default(uuid())
+  name        String?
+  title       String?
+  company     String?
+  linkedinUrl String   @unique @map("linkedin_url")
+  score       Int      @default(0)
+  message     String?
+  campaignId  String?  @map("campaign_id")
+  campaign    Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("leads")
+}
+
+model Job {
+  id              String    @id @default(uuid())
+  title           String?
+  companyName     String?   @map("company_name")
+  location        String?
+  sourceType      String    @map("source_type")
+  postedWithin    String    @map("posted_within")
+  employmentType  String    @map("employment_type")
+  workplaceType   String    @map("workplace_type")
+  applicationType String    @map("application_type")
+  linkedinUrl     String    @unique @map("linkedin_url")
+  campaignId      String?   @map("campaign_id")
+  campaign        Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@map("jobs")
+}
